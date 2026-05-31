@@ -1,0 +1,1279 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>คำนวณยา Small Dose — กุมารเวช รพ.โพนทอง</title>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0d1117;--bg2:#161b22;--bg3:#1f2937;--card:#1a2332;
+  --border:#2d3a4a;--accent:#3b82f6;--accent2:#06b6d4;
+  --green:#10b981;--yellow:#f59e0b;--red:#ef4444;--neo:#f43f5e;
+  --purple:#a855f7;--orange:#f97316;
+  --text:#e2e8f0;--text2:#94a3b8;--text3:#64748b;
+  --mono:'IBM Plex Mono',monospace;--sans:'Sarabun',sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);font-size:15px;min-height:100vh;}
+
+/* HEADER */
+header{
+  background:linear-gradient(135deg,#0f1923 0%,#1a2a3a 50%,#0f1923 100%);
+  border-bottom:1px solid var(--border);padding:11px 14px;
+  display:flex;align-items:center;gap:10px;
+  position:sticky;top:0;z-index:100;box-shadow:0 4px 20px rgba(0,0,0,0.4);
+}
+.logo{width:36px;height:36px;background:linear-gradient(135deg,var(--accent),var(--accent2));border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;}
+.header-info h1{font-size:14px;font-weight:700;background:linear-gradient(90deg,var(--accent2),var(--accent));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.header-info p{font-size:10px;color:var(--text3);margin-top:1px;}
+.warn-badge{margin-left:auto;background:rgba(239,68,68,0.15);border:1px solid rgba(239,68,68,0.3);color:#fca5a5;font-size:10px;padding:3px 8px;border-radius:20px;font-weight:600;flex-shrink:0;}
+
+/* MODE */
+.mode-panel{background:var(--card);border-bottom:1px solid var(--border);padding:9px 14px;display:flex;align-items:center;gap:10px;}
+.mode-label{font-size:11px;color:var(--text3);font-weight:700;text-transform:uppercase;letter-spacing:.5px;flex-shrink:0;}
+.mode-toggle{display:flex;background:var(--bg3);border-radius:8px;padding:3px;gap:3px;}
+.mode-btn{padding:5px 13px;border-radius:6px;border:none;cursor:pointer;font-family:var(--sans);font-size:12px;font-weight:600;color:var(--text3);background:transparent;transition:all .15s;}
+.mode-btn.active{background:var(--accent);color:#fff;box-shadow:0 2px 8px rgba(59,130,246,.3);}
+.mode-btn.neo-active{background:var(--neo);color:#fff;box-shadow:0 2px 8px rgba(244,63,94,.3);}
+
+/* PATIENT */
+.patient-panel{background:var(--card);border-bottom:1px solid var(--border);padding:11px 14px;}
+.patient-grid{display:grid;gap:9px;}
+.patient-grid.peds{grid-template-columns:1fr 1fr 1fr;}
+.patient-grid.neo{grid-template-columns:1fr 1fr 1fr;}
+.field-label{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px;font-weight:700;}
+.field-input{display:flex;align-items:center;background:var(--bg3);border:1px solid var(--border);border-radius:8px;overflow:hidden;transition:border-color .2s;}
+.field-input:focus-within{border-color:var(--accent);}
+.neo-mode .field-input:focus-within{border-color:var(--neo);}
+.field-input input{background:none;border:none;outline:none;color:var(--text);font-family:var(--mono);font-size:16px;font-weight:600;padding:7px 9px;width:100%;}
+.field-input .unit{font-size:11px;color:var(--text3);padding-right:9px;white-space:nowrap;}
+
+/* NEO INFO */
+.neo-info-bar{display:none;background:rgba(244,63,94,.1);border:1px solid rgba(244,63,94,.25);border-radius:8px;padding:8px 12px;margin-top:8px;font-size:12px;color:#fda4af;}
+.neo-info-bar.show{display:flex;gap:14px;flex-wrap:wrap;}
+.neo-info-item{display:flex;flex-direction:column;}
+.neo-info-item span:first-child{font-size:9px;color:rgba(253,164,175,.6);font-weight:700;text-transform:uppercase;}
+.neo-info-item span:last-child{font-family:var(--mono);font-weight:600;color:#fda4af;font-size:12px;}
+
+/* SEARCH */
+.search-section{padding:10px 14px 0;}
+.search-box{display:flex;align-items:center;background:var(--bg2);border:1px solid var(--border);border-radius:9px;padding:0 11px;gap:8px;transition:border-color .2s;}
+.search-box:focus-within{border-color:var(--accent);}
+.search-box input{background:none;border:none;outline:none;color:var(--text);font-family:var(--sans);font-size:14px;padding:9px 0;flex:1;}
+.search-box input::placeholder{color:var(--text3);}
+
+/* TABS */
+.cat-tabs{display:flex;gap:6px;padding:9px 14px;overflow-x:auto;scrollbar-width:none;}
+.cat-tabs::-webkit-scrollbar{display:none;}
+.cat-tab{background:var(--bg2);border:1px solid var(--border);color:var(--text2);font-family:var(--sans);font-size:12px;padding:5px 11px;border-radius:20px;cursor:pointer;white-space:nowrap;transition:all .15s;font-weight:500;}
+.cat-tab:hover{border-color:var(--accent);color:var(--accent);}
+.cat-tab.active{background:var(--accent);border-color:var(--accent);color:#fff;}
+.cat-tab.neo-tab.active{background:var(--neo);border-color:var(--neo);color:#fff;}
+
+/* DRUG LIST */
+.drug-list{padding:0 9px 90px;display:flex;flex-direction:column;gap:7px;}
+.drug-card{background:var(--card);border:1px solid var(--border);border-radius:12px;overflow:hidden;transition:border-color .2s;cursor:pointer;}
+.drug-card:hover{border-color:#3d5a7a;}
+.drug-card.expanded{border-color:var(--accent);}
+.drug-card.neo-card{border-left:3px solid rgba(244,63,94,.4);}
+.drug-card.neo-card.expanded{border-color:var(--neo);}
+
+/* CARD HEADER */
+.drug-header{display:flex;align-items:center;gap:9px;padding:11px 13px;}
+.drug-cat-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+.drug-name-block{flex:1;min-width:0;}
+.drug-name{font-size:14px;font-weight:600;color:var(--text);}
+.drug-form{font-size:10px;color:var(--text3);font-family:var(--mono);margin-top:1px;}
+.drug-tag{font-size:9px;padding:1px 6px;border-radius:10px;font-weight:700;text-transform:uppercase;}
+.tag-neo{background:rgba(244,63,94,.15);color:#fda4af;border:1px solid rgba(244,63,94,.3);}
+.drug-dose-hint{font-size:11px;color:var(--text2);text-align:right;flex-shrink:0;max-width:110px;line-height:1.4;}
+.chevron{font-size:11px;color:var(--text3);transition:transform .2s;flex-shrink:0;}
+.drug-card.expanded .chevron{transform:rotate(180deg);}
+
+/* EXPANDED PANEL */
+.drug-result{display:none;border-top:1px solid var(--border);padding:0;}
+.drug-card.expanded .drug-result{display:block;}
+
+/* DOSE REFERENCE (top section) */
+.dose-ref-section{background:var(--bg3);padding:12px 13px;}
+.dose-ref-title{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.5px;font-weight:700;margin-bottom:7px;}
+.dose-ref-row{display:flex;justify-content:space-between;align-items:baseline;padding:6px 10px;background:var(--bg2);border-radius:7px;margin-bottom:4px;gap:8px;}
+.dose-ref-label{font-size:12px;color:var(--text2);flex:1;}
+.dose-ref-val{font-family:var(--mono);font-size:13px;font-weight:600;color:var(--accent2);flex-shrink:0;}
+.dose-ref-val.big{color:var(--green);font-size:15px;}
+.dose-ref-val.neo-val{color:#fb7185;font-size:15px;}
+.dose-ref-freq{font-size:10px;color:var(--text3);margin-top:2px;}
+
+/* ── ORDER INPUT SECTION ── */
+.order-section{
+  background:linear-gradient(135deg,rgba(59,130,246,.08),rgba(6,182,212,.06));
+  border-top:2px solid rgba(59,130,246,.25);
+  padding:13px;
+}
+.neo-card .order-section{
+  background:linear-gradient(135deg,rgba(244,63,94,.08),rgba(251,113,133,.05));
+  border-top-color:rgba(244,63,94,.3);
+}
+.order-label{
+  font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;
+  color:var(--accent2);margin-bottom:9px;display:flex;align-items:center;gap:6px;
+}
+.neo-card .order-label{color:#fb7185;}
+.order-input-row{display:flex;align-items:center;gap:8px;margin-bottom:10px;}
+.order-input-wrap{
+  display:flex;align-items:center;
+  background:var(--bg);border:2px solid rgba(59,130,246,.35);border-radius:9px;overflow:hidden;
+  flex:1;transition:border-color .2s;
+}
+.neo-card .order-input-wrap{border-color:rgba(244,63,94,.35);}
+.order-input-wrap:focus-within{border-color:var(--accent);}
+.neo-card .order-input-wrap:focus-within{border-color:var(--neo);}
+.order-input-wrap input{
+  background:none;border:none;outline:none;
+  color:var(--text);font-family:var(--mono);font-size:20px;font-weight:700;
+  padding:9px 11px;width:100%;
+}
+.order-input-wrap .o-unit{font-size:13px;font-weight:600;color:var(--text2);padding-right:11px;}
+.calc-btn{
+  background:var(--accent);color:#fff;border:none;border-radius:9px;
+  padding:11px 16px;font-family:var(--sans);font-size:13px;font-weight:700;
+  cursor:pointer;white-space:nowrap;transition:all .15s;flex-shrink:0;
+}
+.calc-btn:hover{filter:brightness(1.1);}
+.neo-card .calc-btn{background:var(--neo);}
+
+/* RESULT BOX */
+.result-box{
+  background:var(--bg);border:1px solid rgba(16,185,129,.25);border-radius:10px;overflow:hidden;
+  animation:fadeIn .2s ease;
+}
+@keyframes fadeIn{from{opacity:0;transform:translateY(-4px);}to{opacity:1;transform:translateY(0);}}
+.result-header{
+  background:linear-gradient(90deg,rgba(16,185,129,.15),rgba(6,182,212,.08));
+  padding:9px 13px;display:flex;align-items:center;justify-content:space-between;
+}
+.result-header-label{font-size:11px;font-weight:700;color:var(--green);text-transform:uppercase;letter-spacing:.5px;}
+.result-dose-display{font-family:var(--mono);font-size:18px;font-weight:700;color:var(--green);}
+.result-body{padding:10px 12px;}
+.result-row{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:8px 10px;border-radius:8px;margin-bottom:5px;
+}
+.result-row:nth-child(odd){background:rgba(255,255,255,.03);}
+.result-row:nth-child(even){background:rgba(255,255,255,.015);}
+.result-row-label{font-size:12px;color:var(--text2);}
+.result-row-value{font-family:var(--mono);font-weight:700;color:var(--text);font-size:15px;}
+.result-row-value.hl{color:var(--accent2);font-size:17px;}
+.result-row-value.hl2{color:var(--yellow);font-size:17px;}
+.result-row-sub{font-size:10px;color:var(--text3);margin-top:1px;text-align:right;}
+
+.warn-row{
+  display:flex;align-items:flex-start;gap:7px;
+  background:rgba(239,68,68,.08);border:1px solid rgba(239,68,68,.2);
+  border-radius:8px;padding:9px 11px;margin-top:8px;
+  font-size:12px;color:#fca5a5;line-height:1.5;
+}
+.info-row{
+  display:flex;align-items:flex-start;gap:7px;
+  background:rgba(245,158,11,.07);border:1px solid rgba(245,158,11,.2);
+  border-radius:8px;padding:9px 11px;margin-top:6px;
+  font-size:12px;color:#fcd34d;line-height:1.5;
+}
+
+.freq-badge{display:inline-flex;align-items:center;background:rgba(16,185,129,.1);border:1px solid rgba(16,185,129,.3);color:var(--green);font-size:11px;font-weight:600;padding:3px 8px;border-radius:20px;margin-right:5px;margin-bottom:4px;}
+
+/* empty */
+.no-data{text-align:center;color:var(--text3);padding:40px 20px;font-size:14px;}
+.no-data span{font-size:30px;display:block;margin-bottom:9px;}
+
+/* disclaimer */
+.disclaimer{position:fixed;bottom:0;left:0;right:0;background:rgba(13,17,23,.96);border-top:1px solid var(--border);padding:7px 14px;font-size:10px;color:var(--text3);text-align:center;backdrop-filter:blur(10px);}
+.disclaimer strong{color:var(--yellow);}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">💊</div>
+  <div class="header-info">
+    <h1>Small Dose Calculator</h1>
+    <p>หอผู้ป่วยกุมารเวชกรรม • โรงพยาบาลโพนทอง</p>
+  </div>
+  <div class="warn-badge">⚕ Clinical Use</div>
+</header>
+
+<div class="mode-panel">
+  <span class="mode-label">โหมด</span>
+  <div class="mode-toggle">
+    <button class="mode-btn active" id="btnPeds" onclick="setMode('peds')">👶 เด็กทั่วไป</button>
+    <button class="mode-btn" id="btnNeo" onclick="setMode('neo')">🍼 ทารกแรกเกิด</button>
+  </div>
+</div>
+
+<div class="patient-panel" id="patientPanel">
+  <div id="pedsFields">
+    <div class="patient-grid peds">
+      <div>
+        <div class="field-label">น้ำหนัก</div>
+        <div class="field-input"><input type="number" id="wtKg" placeholder="0.0" step="0.1" min="0.5" max="80" oninput="recalcAll()"><span class="unit">kg</span></div>
+      </div>
+      <div>
+        <div class="field-label">อายุ (ปี)</div>
+        <div class="field-input"><input type="number" id="ageYr" placeholder="0" step="1" min="0" max="18" oninput="recalcAll()"><span class="unit">ปี</span></div>
+      </div>
+      <div>
+        <div class="field-label">อายุ (เดือน)</div>
+        <div class="field-input"><input type="number" id="ageMo" placeholder="0" step="1" min="0" max="11" oninput="recalcAll()"><span class="unit">เดือน</span></div>
+      </div>
+    </div>
+  </div>
+  <div id="neoFields" style="display:none;">
+    <div class="patient-grid neo">
+      <div>
+        <div class="field-label">น้ำหนัก</div>
+        <div class="field-input"><input type="number" id="wtGram" placeholder="0" step="50" min="400" max="5000" oninput="recalcAll()"><span class="unit">กรัม</span></div>
+      </div>
+      <div>
+        <div class="field-label">อายุหลังคลอด</div>
+        <div class="field-input"><input type="number" id="ageDays" placeholder="0" step="1" min="0" max="28" oninput="recalcAll()"><span class="unit">วัน</span></div>
+      </div>
+      <div>
+        <div class="field-label">GA</div>
+        <div class="field-input"><input type="number" id="gaWeek" placeholder="40" step="1" min="23" max="44" oninput="recalcAll()"><span class="unit">wk</span></div>
+      </div>
+    </div>
+    <div class="neo-info-bar" id="neoInfoBar">
+      <div class="neo-info-item"><span>น้ำหนัก kg</span><span id="neoWtKg">–</span></div>
+      <div class="neo-info-item"><span>Corrected GA</span><span id="neoCGA">–</span></div>
+      <div class="neo-info-item"><span>กลุ่มทารก</span><span id="neoGroup">–</span></div>
+    </div>
+  </div>
+</div>
+
+<div class="search-section">
+  <div class="search-box">
+    <span style="color:var(--text3)">🔍</span>
+    <input type="text" id="searchInput" placeholder="ค้นหายา..." oninput="filterDrugs()">
+  </div>
+</div>
+
+<div class="cat-tabs" id="catTabs"></div>
+<div class="drug-list" id="drugList"></div>
+
+<div class="disclaimer">
+  <strong>⚠ คำเตือน:</strong> ใช้เพื่อช่วยคำนวณเบื้องต้นเท่านั้น แพทย์และเภสัชกรต้องตรวจสอบก่อนให้ยาทุกครั้ง
+</div>
+
+<script>
+// =====================================================
+// MIXING PROTOCOLS — เพิ่ม/แก้ได้ที่นี่
+// drugConc = ความเข้มข้นยาต้น (mg/ml) หลัง reconstitute
+// fn(dose) → { steps, dilVol, totalVol, drip, rate, notes }
+// =====================================================
+const MIXING = {
+  // Ampicillin 500mg/vial — reconstitute SWI 5ml = 100mg/ml
+  ampi:{
+    unit:'mg', drugConc:100,
+    reconstitute:'Ampicillin 500 mg + SWI 5 ml = 100 mg/ml',
+    fn(dose,wt){
+      const drugVol = +(dose/100).toFixed(2);
+      // เจือจางใน D5W ~ 30mg/ml final หรืออย่างน้อย 5 ml
+      const dilVol = +Math.max(5, (dose/30)).toFixed(1);
+      const total = +(drugVol+dilVol).toFixed(1);
+      let drip = 'IV drip 30 นาที';
+      let rate = +((total/30)*60).toFixed(1); // ml/hr
+      return {
+        steps:[
+          `ดูด Ampicillin ${drugVol} ml (= ${dose} mg)`,
+          `ผสม D5W ${dilVol} ml → รวม ${total} ml`,
+        ],
+        dilVol, drugVol, total,
+        drip, rate,
+        notes: dose>500 ? 'ขนาดยาสูง — ตรวจสอบกับเภสัชกร' : ''
+      };
+    }
+  },
+  // Gentamicin 10mg/ml
+  genta:{
+    unit:'mg', drugConc:10,
+    reconstitute:'Gentamicin พร้อมใช้ 10 mg/ml (ไม่ต้อง reconstitute)',
+    fn(dose,wt){
+      const drugVol = +(dose/10).toFixed(2);
+      const dilVol = +Math.max(5, (dose/2)).toFixed(1);
+      const total = +(drugVol+dilVol).toFixed(1);
+      return {
+        steps:[
+          `ดูด Gentamicin ${drugVol} ml (= ${dose} mg)`,
+          `ผสม NSS หรือ D5W ${dilVol} ml → รวม ${total} ml`,
+        ],
+        dilVol, drugVol, total,
+        drip:'IV drip 30 นาที',
+        rate:+((total/30)*60).toFixed(1),
+        notes:'ติดตาม drug level: Peak < 10 mcg/ml, Trough < 1 mcg/ml'
+      };
+    }
+  },
+  // Cefotaxime 1g/vial — reconstitute SWI 10ml = 100mg/ml
+  cefotaxime:{
+    unit:'mg', drugConc:100,
+    reconstitute:'Cefotaxime 1 g + SWI 10 ml = 100 mg/ml',
+    fn(dose,wt){
+      const drugVol = +(dose/100).toFixed(2);
+      const dilVol = +Math.max(10, (dose/50)).toFixed(1);
+      const total = +(drugVol+dilVol).toFixed(1);
+      return {
+        steps:[
+          `ดูด Cefotaxime ${drugVol} ml (= ${dose} mg)`,
+          `ผสม NSS หรือ D5W ${dilVol} ml → รวม ${total} ml`,
+        ],
+        dilVol, drugVol, total,
+        drip:'IV drip 30 นาที',
+        rate:+((total/30)*60).toFixed(1),
+        notes:''
+      };
+    }
+  },
+  // Amikacin 50mg/ml (100mg/2ml)
+  amikin:{
+    unit:'mg', drugConc:50,
+    reconstitute:'Amikacin 100 mg/2 ml = 50 mg/ml (พร้อมใช้)',
+    fn(dose,wt){
+      const drugVol = +(dose/50).toFixed(2);
+      const dilVol = +Math.max(5, (dose/5)).toFixed(1);
+      const total = +(drugVol+dilVol).toFixed(1);
+      return {
+        steps:[
+          `ดูด Amikacin ${drugVol} ml (= ${dose} mg)`,
+          `ผสม NSS หรือ D5W ${dilVol} ml → รวม ${total} ml`,
+        ],
+        dilVol, drugVol, total,
+        drip:'IV drip 30 นาที',
+        rate:+((total/30)*60).toFixed(1),
+        notes:'ติดตาม drug level: Peak 20–30 mcg/ml, Trough < 5 mcg/ml'
+      };
+    }
+  },
+  // Ceftriaxone 1g/vial — SWI 9.5ml = 100mg/ml
+  ceftriaxone:{
+    unit:'mg', drugConc:100,
+    reconstitute:'Ceftriaxone 1 g + SWI 9.5 ml = 100 mg/ml',
+    fn(dose,wt){
+      const drugVol = +(dose/100).toFixed(2);
+      let dilVol, drip, dripMin;
+      if(dose < 1000){ dilVol = +Math.max(10,dose/20).toFixed(0); drip='IV drip 30 นาที'; dripMin=30; }
+      else            { dilVol = +Math.max(60,dose/15).toFixed(0); drip='IV drip 60 นาที'; dripMin=60; }
+      const total = +(drugVol+dilVol).toFixed(1);
+      return {
+        steps:[
+          `ดูด Ceftriaxone ${drugVol} ml (= ${dose} mg)`,
+          `ผสม NSS หรือ D5W ${dilVol} ml → รวม ${total} ml`,
+        ],
+        dilVol, drugVol, total,
+        drip, rate:+((total/dripMin)*60).toFixed(1),
+        notes: dose>=1000?'> 1 g เจือจาง 60–100 ml':'< 1 g เจือจาง 30–50 ml'
+      };
+    }
+  },
+  // Penicillin G — 1MU/vial + SWI 10ml = 100,000 u/ml
+  penG:{
+    unit:'units', drugConc:100000,
+    reconstitute:'Penicillin G 1,000,000 u + SWI 10 ml = 100,000 units/ml',
+    fn(dose,wt){
+      const drugVol = +(dose/100000).toFixed(2);
+      const dilVol = +Math.max(10,(dose/50000)).toFixed(1);
+      const total = +(drugVol+dilVol).toFixed(1);
+      return {
+        steps:[
+          `ดูด Penicillin G ${drugVol} ml (= ${dose.toLocaleString()} units)`,
+          `ผสม D5W หรือ NSS ${dilVol} ml → รวม ${total} ml`,
+        ],
+        dilVol, drugVol, total,
+        drip:'IV drip 30 นาที',
+        rate:+((total/30)*60).toFixed(1),
+        notes:''
+      };
+    }
+  },
+  // Vancomycin 500mg/vial
+  vancomycin:{
+    unit:'mg', drugConc:50,
+    reconstitute:'Vancomycin 500 mg + SWI 10 ml = 50 mg/ml',
+    fn(dose,wt){
+      const drugVol = +(dose/50).toFixed(2);
+      // เจือจางเป็น 5 mg/ml
+      const finalVol = +(dose/5).toFixed(0);
+      const dilVol = +(finalVol - drugVol).toFixed(1);
+      const dripMin = Math.max(60, dose/10); // ≥60min, ไม่เกิน 10mg/min
+      return {
+        steps:[
+          `ดูด Vancomycin ${drugVol} ml (= ${dose} mg)`,
+          `ผสม NSS หรือ D5W ${dilVol} ml → รวม ${finalVol} ml (5 mg/ml)`,
+        ],
+        dilVol, drugVol, total:finalVol,
+        drip:`IV drip ${dripMin} นาที (≥ 60 นาที)`,
+        rate:+((finalVol/dripMin)*60).toFixed(1),
+        notes:'⚠ ห้าม drip เร็วกว่า 60 นาที — เสี่ยง Red Man Syndrome'
+      };
+    }
+  },
+  // Phenobarbital 200mg/ml — เจือจาง 1:10
+  phenobarb:{
+    unit:'mg', drugConc:200,
+    reconstitute:'Phenobarbital 200 mg/ml (พร้อมใช้)',
+    fn(dose,wt){
+      const drugVol = +(dose/200).toFixed(3);
+      // เจือจาง 1:10 ใน NSS
+      const dilVol = +(drugVol*9).toFixed(1);
+      const total = +(drugVol+dilVol).toFixed(2);
+      const dripMin = Math.ceil(dose/wt); // ≈ dose(mg)/[1mg/kg/min]
+      return {
+        steps:[
+          `ดูด Phenobarbital ${drugVol} ml (= ${dose} mg)`,
+          `เจือจาง NSS ${dilVol} ml → รวม ${total} ml`,
+        ],
+        dilVol, drugVol, total,
+        drip:`IV drip ช้า ≥ ${dripMin} นาที (≤ 1 mg/kg/min)`,
+        rate:+((total/dripMin)*60).toFixed(2),
+        notes:'⚠ ไม่เกิน 1 mg/kg/min ติดตาม RR, SpO2'
+      };
+    }
+  },
+  // Midazolam 5mg/ml
+  midazolam:{
+    unit:'mg', drugConc:5,
+    reconstitute:'Midazolam 5 mg/ml (พร้อมใช้)',
+    fn(dose,wt){
+      const drugVol = +(dose/5).toFixed(3);
+      const dilVol = +Math.max(2,(drugVol*4)).toFixed(1);
+      const total = +(drugVol+dilVol).toFixed(2);
+      return {
+        steps:[
+          `ดูด Midazolam ${drugVol} ml (= ${dose} mg)`,
+          `ผสม NSS ${dilVol} ml → รวม ${total} ml`,
+        ],
+        dilVol, drugVol, total,
+        drip:'IV push ช้า 2–5 นาที',
+        rate: null,
+        notes:'⚠ ติดตาม RR, SpO2 ตลอดเวลา'
+      };
+    }
+  },
+  // Diazepam 5mg/ml
+  diazepam:{
+    unit:'mg', drugConc:5,
+    reconstitute:'Diazepam 10 mg/2 ml = 5 mg/ml (พร้อมใช้)',
+    fn(dose,wt){
+      const drugVol = +(dose/5).toFixed(2);
+      return {
+        steps:[`ดูด Diazepam ${drugVol} ml (= ${dose} mg) — ไม่เจือจาง`],
+        drugVol, dilVol:0, total:drugVol,
+        drip:'IV push ช้า 1 mg/min',
+        rate: null,
+        notes:'⚠ ห้ามเจือจาง ยาจะตกตะกอน ให้ push ช้า ติดตาม RR'
+      };
+    }
+  },
+  // Paracetamol IV 10mg/ml ready-to-use
+  paracetamol_iv:{
+    unit:'mg', drugConc:10,
+    reconstitute:'Paracetamol IV 1000 mg/100 ml = 10 mg/ml (พร้อมใช้)',
+    fn(dose,wt){
+      const vol = +(dose/10).toFixed(1);
+      return {
+        steps:[`ดูด Paracetamol IV ${vol} ml (= ${dose} mg) จากขวด 100 ml`],
+        drugVol:vol, dilVol:0, total:vol,
+        drip:'IV drip 15 นาที',
+        rate:+((vol/15)*60).toFixed(1),
+        notes:''
+      };
+    }
+  },
+  // Dopamine 50mg/ml — Standard Neo Mix
+  dopa_neo:{
+    unit:'mcg/kg/min', drugConc:50000, // mcg/ml
+    reconstitute:'Dopamine 250 mg/5 ml = 50 mg/ml',
+    fn(dose,wt){
+      // dose = mcg/kg/min
+      // Standard mix: 0.03 × BW(g) mg in 50ml → 1ml/hr = 10 mcg/kg/min
+      const wtG = wt*1000;
+      const drugMg = +(0.03*wtG).toFixed(2);
+      const drugVol = +(drugMg/50).toFixed(2);
+      const dilVol = +(50-drugVol).toFixed(2);
+      const rate = +((dose/10)).toFixed(2); // ml/hr
+      return {
+        steps:[
+          `ดูด Dopamine ${drugVol} ml (= ${drugMg} mg)`,
+          `ผสม D5W หรือ D10W → รวม 50 ml total`,
+          `ตั้ง pump: ${rate} ml/hr = ${dose} mcg/kg/min`,
+        ],
+        drugVol, dilVol, total:50,
+        drip:`Syringe pump ${rate} ml/hr`,
+        rate,
+        notes:`Standard mix: 1 ml/hr = 10 mcg/kg/min\nBW = ${(wt*1000).toFixed(0)} g`
+      };
+    }
+  },
+  // Adrenaline 1mg/ml
+  adre_neo:{
+    unit:'mcg/kg/min', drugConc:1000, // mcg/ml
+    reconstitute:'Adrenaline 1 mg/ml (1:1000)',
+    fn(dose,wt){
+      // dose in mcg/kg/min
+      // สำหรับ cardiac arrest: 0.01 mg/kg = 0.1 ml/kg (1:1000) → เจือจาง 1:9 เป็น 1:10000
+      const arrestDose = +(0.01*wt).toFixed(3);
+      const arrestVol = +(arrestDose/1).toFixed(3); // ml of 1:1000
+      const dilTo10000 = +(arrestVol*9).toFixed(2); // เจือจาง 1:9 NSS
+      const totalArrest = +(arrestVol+dilTo10000).toFixed(2);
+      return {
+        steps:[
+          `Cardiac Arrest: ดูด Adrenaline ${arrestVol} ml (= ${arrestDose} mg)`,
+          `เจือจาง NSS ${dilTo10000} ml → รวม ${totalArrest} ml (1:10000)`,
+          `IV push ${totalArrest} ml ทันที`,
+        ],
+        drugVol:arrestVol, dilVol:dilTo10000, total:totalArrest,
+        drip:'IV push ทันที',
+        rate:null,
+        notes:'⚠ ต้องเจือจางเป็น 1:10000 ก่อน IV push\nถ้าต้องการ Drip: แจ้งพยาบาลคำนวณ syringe pump'
+      };
+    }
+  },
+  // Metronidazole 5mg/ml ready
+  metronidazole:{
+    unit:'mg', drugConc:5,
+    reconstitute:'Metronidazole 500 mg/100 ml = 5 mg/ml (พร้อมใช้)',
+    fn(dose,wt){
+      const vol = +(dose/5).toFixed(1);
+      return {
+        steps:[`ดูด/ใช้ Metronidazole ${vol} ml (= ${dose} mg) จากขวด`],
+        drugVol:vol, dilVol:0, total:vol,
+        drip:'IV drip 30–60 นาที',
+        rate:+((vol/45)*60).toFixed(1),
+        notes:''
+      };
+    }
+  },
+  // Furosemide 10mg/ml
+  furosemide:{
+    unit:'mg', drugConc:10,
+    reconstitute:'Furosemide 10 mg/ml (พร้อมใช้)',
+    fn(dose,wt){
+      const vol = +(dose/10).toFixed(2);
+      return {
+        steps:[`ดูด Furosemide ${vol} ml (= ${dose} mg) — IV push ช้า`],
+        drugVol:vol, dilVol:0, total:vol,
+        drip:'IV push ช้า ≤ 4 mg/min',
+        rate:null,
+        notes:''
+      };
+    }
+  },
+  // Dexamethasone 5mg/ml
+  dexamethasone:{
+    unit:'mg', drugConc:5,
+    reconstitute:'Dexamethasone 5 mg/ml (พร้อมใช้)',
+    fn(dose,wt){
+      const vol = +(dose/5).toFixed(2);
+      return {
+        steps:[`ดูด Dexamethasone ${vol} ml (= ${dose} mg)`],
+        drugVol:vol, dilVol:0, total:vol,
+        drip:'IV push หรือ drip 5–10 นาที',
+        rate:null,
+        notes:''
+      };
+    }
+  },
+  // Morphine 10mg/ml
+  morphine:{
+    unit:'mg', drugConc:10,
+    reconstitute:'Morphine 10 mg/ml (พร้อมใช้)',
+    fn(dose,wt){
+      const drugVol = +(dose/10).toFixed(3);
+      const dilVol = +(drugVol*9).toFixed(2);
+      const total = +(drugVol+dilVol).toFixed(2);
+      return {
+        steps:[
+          `ดูด Morphine ${drugVol} ml (= ${dose} mg)`,
+          `เจือจาง NSS ${dilVol} ml → รวม ${total} ml (1 mg/ml)`,
+        ],
+        drugVol, dilVol, total,
+        drip:'IV push ช้า 5 นาที',
+        rate:null,
+        notes:'⚠ ติดตาม RR, SpO2 มี Naloxone พร้อม'
+      };
+    }
+  },
+  // Caffeine Citrate 20mg/ml
+  caffeine:{
+    unit:'mg', drugConc:20,
+    reconstitute:'Caffeine Citrate 20 mg/ml',
+    fn(dose,wt){
+      const vol = +(dose/20).toFixed(2);
+      const dilVol = +Math.max(1,(vol*1)).toFixed(1);
+      const total = +(vol+dilVol).toFixed(2);
+      return {
+        steps:[
+          `ดูด Caffeine Citrate ${vol} ml (= ${dose} mg)`,
+          `ผสม D5W หรือ D10W ${dilVol} ml → รวม ${total} ml`,
+        ],
+        drugVol:vol, dilVol, total,
+        drip:'IV drip 30 นาที',
+        rate:+((total/30)*60).toFixed(2),
+        notes:''
+      };
+    }
+  },
+  // KCl 1mEq/ml
+  kcl:{
+    unit:'mEq', drugConc:1,
+    reconstitute:'KCl 7.45% = 1 mEq/ml',
+    fn(dose,wt){
+      const vol = +(dose/1).toFixed(1);
+      // เจือจางใน fluid ไม่เกิน 40mEq/L peripheral
+      const minFluid = +(vol*25).toFixed(0); // คร่าวๆ ให้ความเข้มข้นไม่เกิน 40mEq/L
+      return {
+        steps:[
+          `ดูด KCl ${vol} ml (= ${dose} mEq)`,
+          `เจือจางใน IV fluid รวมอย่างน้อย ${minFluid} ml`,
+        ],
+        drugVol:vol, dilVol:minFluid-vol, total:minFluid,
+        drip:'IV drip ≥ 1 ชั่วโมง (ไม่เกิน 0.5 mEq/kg/hr)',
+        rate:+((minFluid/60)).toFixed(1),
+        notes:'⚠ ห้าม IV push เด็ดขาด! ผสมเจือจางก่อนเสมอ'
+      };
+    }
+  },
+  // NaHCO3 0.9mEq/ml (7.5%)
+  nabicarbonate:{
+    unit:'mEq', drugConc:0.9,
+    reconstitute:'NaHCO₃ 7.5% = 0.9 mEq/ml',
+    fn(dose,wt){
+      const vol = +(dose/0.9).toFixed(1);
+      const dilVol = +(vol).toFixed(1); // เจือจาง 1:1
+      const total = +(vol+dilVol).toFixed(1);
+      return {
+        steps:[
+          `ดูด NaHCO₃ 7.5% จำนวน ${vol} ml (= ${dose} mEq)`,
+          `เจือจาง SWI หรือ D5W ${dilVol} ml → รวม ${total} ml`,
+        ],
+        drugVol:vol, dilVol, total,
+        drip:'IV push ช้า หรือ drip 30 นาที',
+        rate:null,
+        notes:'Neo: ห้าม push เร็ว เสี่ยง IVH'
+      };
+    }
+  },
+  // Ondansetron 2mg/ml
+  ondansetron:{
+    unit:'mg', drugConc:2,
+    reconstitute:'Ondansetron 2 mg/ml (พร้อมใช้)',
+    fn(dose,wt){
+      const vol = +(dose/2).toFixed(2);
+      const dilVol = +Math.max(5,vol*2).toFixed(1);
+      const total = +(vol+dilVol).toFixed(1);
+      return {
+        steps:[
+          `ดูด Ondansetron ${vol} ml (= ${dose} mg)`,
+          `ผสม NSS ${dilVol} ml → รวม ${total} ml`,
+        ],
+        drugVol:vol, dilVol, total,
+        drip:'IV drip 15 นาที',
+        rate:+((total/15)*60).toFixed(1),
+        notes:''
+      };
+    }
+  },
+  // Atropine 1mg/ml
+  atropine:{
+    unit:'mg', drugConc:1,
+    reconstitute:'Atropine 1 mg/ml (พร้อมใช้)',
+    fn(dose,wt){
+      const vol = +(dose/1).toFixed(3);
+      return {
+        steps:[`ดูด Atropine ${vol} ml (= ${dose} mg) — IV push`],
+        drugVol:vol, dilVol:0, total:vol,
+        drip:'IV push ทันที',
+        rate:null,
+        notes:'Min dose 0.1 mg (prevent paradoxical bradycardia)'
+      };
+    }
+  },
+  // Naloxone 0.4mg/ml
+  naloxone:{
+    unit:'mg', drugConc:0.4,
+    reconstitute:'Naloxone 0.4 mg/ml (พร้อมใช้)',
+    fn(dose,wt){
+      const vol = +(dose/0.4).toFixed(3);
+      return {
+        steps:[`ดูด Naloxone ${vol} ml (= ${dose} mg) — IV push`],
+        drugVol:vol, dilVol:0, total:vol,
+        drip:'IV push ทันที หรือ IM',
+        rate:null,
+        notes:'ระยะออกฤทธิ์สั้น — อาจต้องซ้ำ'
+      };
+    }
+  },
+  // Surfactant 80mg/ml
+  surfactant:{
+    unit:'mg', drugConc:80,
+    reconstitute:'Poractant alfa 80 mg/ml (พร้อมใช้ อุ่น 20 นาที)',
+    fn(dose,wt){
+      const vol = +(dose/80).toFixed(2);
+      return {
+        steps:[
+          `ดูด Surfactant ${vol} ml (= ${dose} mg)`,
+          `อุ่น room temp 20 นาที ก่อนให้`,
+          `Instill ผ่าน ETT`,
+        ],
+        drugVol:vol, dilVol:0, total:vol,
+        drip:'Instill ผ่าน ETT — แบ่ง 2–4 position',
+        rate:null,
+        notes:'⚠ ให้โดยแพทย์/พยาบาลชำนาญเท่านั้น'
+      };
+    }
+  },
+  // Dextrose D10% → D10W 100mg/ml
+  dex10:{
+    unit:'mg', drugConc:100,
+    reconstitute:'D10W = 100 mg/ml (กลูโคส)',
+    fn(dose,wt){
+      const vol = +(dose/100).toFixed(1);
+      return {
+        steps:[`ดูด/ให้ D10W จำนวน ${vol} ml (= ${dose} mg glucose)`],
+        drugVol:vol, dilVol:0, total:vol,
+        drip:'IV push ช้า 1–2 นาที',
+        rate:null,
+        notes:'คำนวณ: 2 ml/kg D10W = 200 mg/kg glucose'
+      };
+    }
+  },
+  // Cloxacillin 500mg/vial
+  cloxacillin:{
+    unit:'mg', drugConc:50,
+    reconstitute:'Cloxacillin 500 mg + NSS หรือ SWI 10 ml = 50 mg/ml',
+    fn(dose,wt){
+      const drugVol = +(dose/50).toFixed(2);
+      const dilVol = +Math.max(5,(dose/25)).toFixed(1);
+      const total = +(drugVol+dilVol).toFixed(1);
+      return {
+        steps:[
+          `ดูด Cloxacillin ${drugVol} ml (= ${dose} mg)`,
+          `ผสม NSS ${dilVol} ml → รวม ${total} ml`,
+        ],
+        drugVol, dilVol, total,
+        drip:'IV drip 30 นาที',
+        rate:+((total/30)*60).toFixed(1),
+        notes:''
+      };
+    }
+  },
+};
+
+// =====================================================
+// DRUG DATABASE
+// =====================================================
+const DRUGS = [
+  {id:'ampi_neo',   name:'Ampicillin',          form:'250 mg หรือ 500 mg/vial', category:'Antibiotic', color:'#3b82f6', scope:'both', mixKey:'ampi',
+    neoDoses:[
+      {label:'< 7 วัน, < 2 kg',       condDays:[0,6],  condWt:[0,1.99],  mgPerKg:50, freq:'q12h'},
+      {label:'< 7 วัน, ≥ 2 kg',       condDays:[0,6],  condWt:[2,99],    mgPerKg:50, freq:'q8h'},
+      {label:'7–28 วัน, < 2 kg',      condDays:[7,28], condWt:[0,1.99],  mgPerKg:50, freq:'q8h'},
+      {label:'7–28 วัน, ≥ 2 kg',      condDays:[7,28], condWt:[2,99],    mgPerKg:50, freq:'q6h'},
+      {label:'Meningitis',             condDays:[0,28], condWt:[0,99],    mgPerKg:100,freq:'q6–q8h'},
+    ],
+    pedsDoses:[
+      {label:'ทั่วไป', mgPerKg:50, min:50, max:100, freq:['q6h','q8h']},
+      {label:'Meningitis', mgPerKg:100, min:100, max:400, freq:['q4h','q6h']},
+    ], maxDose:2000
+  },
+  {id:'genta_neo',  name:'Gentamicin',           form:'10 mg/ml', category:'Antibiotic', color:'#3b82f6', scope:'both', mixKey:'genta',
+    neoDoses:[
+      {label:'< 28 wk, 0–7 วัน',  condDays:[0,7],  condGA:[0,27],  mgPerKg:5.0, freq:'q48h'},
+      {label:'28–34 wk, 0–7 วัน', condDays:[0,7],  condGA:[28,34], mgPerKg:4.5, freq:'q36h'},
+      {label:'≥ 35 wk, 0–7 วัน',  condDays:[0,7],  condGA:[35,99], mgPerKg:4.0, freq:'q24h'},
+      {label:'> 7 วัน, < 28 wk',  condDays:[8,28], condGA:[0,27],  mgPerKg:4.0, freq:'q36h'},
+      {label:'> 7 วัน, ≥ 28 wk',  condDays:[8,28], condGA:[28,99], mgPerKg:4.0, freq:'q24h'},
+    ],
+    pedsDoses:[
+      {label:'< 1 เดือน', mgPerKg:2.5, min:2.5, max:2.5, freq:['q8h']},
+      {label:'Once daily ≥ 1 เดือน', mgPerKg:5, min:5, max:7.5, freq:['OD']},
+    ], maxDose:240
+  },
+  {id:'cefotaxime', name:'Cefotaxime',           form:'1 g/vial', category:'Antibiotic', color:'#3b82f6', scope:'both', mixKey:'cefotaxime',
+    neoDoses:[
+      {label:'< 7 วัน, < 2 kg',   condDays:[0,6],  condWt:[0,1.99], mgPerKg:50, freq:'q12h'},
+      {label:'< 7 วัน, ≥ 2 kg',   condDays:[0,6],  condWt:[2,99],   mgPerKg:50, freq:'q8h'},
+      {label:'7–28 วัน, < 2 kg',  condDays:[7,28], condWt:[0,1.99], mgPerKg:50, freq:'q8h'},
+      {label:'7–28 วัน, ≥ 2 kg',  condDays:[7,28], condWt:[2,99],   mgPerKg:50, freq:'q6h'},
+      {label:'Meningitis',         condDays:[0,28], condWt:[0,99],   mgPerKg:50, freq:'q6h'},
+      {label:'GBS Meningitis',     condDays:[0,28], condWt:[0,99],   mgPerKg:100,freq:'q6h'},
+    ],
+    pedsDoses:[
+      {label:'ทั่วไป', mgPerKg:50, min:50, max:100, freq:['q8h','q6h']},
+      {label:'Meningitis', mgPerKg:75, min:75, max:200, freq:['q6h']},
+    ], maxDose:12000
+  },
+  {id:'amikin',     name:'Amikacin',             form:'100 mg/2 ml (50 mg/ml)', category:'Antibiotic', color:'#3b82f6', scope:'both', mixKey:'amikin',
+    neoDoses:[
+      {label:'< 28 wk, 0–14 วัน', condDays:[0,14], condGA:[0,27],  mgPerKg:18, freq:'q48h'},
+      {label:'28–34 wk, 0–7 วัน', condDays:[0,7],  condGA:[28,34], mgPerKg:18, freq:'q36h'},
+      {label:'28–34 wk, > 7 วัน', condDays:[8,28], condGA:[28,34], mgPerKg:15, freq:'q24h'},
+      {label:'≥ 35 wk, ทุกวัน',   condDays:[0,28], condGA:[35,99], mgPerKg:15, freq:'q24h'},
+    ],
+    pedsDoses:[
+      {label:'ทั่วไป', mgPerKg:7.5, min:7.5, max:7.5, freq:['q12h']},
+      {label:'Once daily', mgPerKg:15, min:15, max:20, freq:['OD']},
+    ], maxDose:1500
+  },
+  {id:'penG',       name:'Penicillin G',          form:'1,000,000 units/vial', category:'Antibiotic', color:'#3b82f6', scope:'both', mixKey:'penG', isUnits:true,
+    neoDoses:[
+      {label:'Sepsis < 7 วัน, < 2 kg',   condDays:[0,6],  condWt:[0,1.99], unitPerKg:25000, freq:'q12h'},
+      {label:'Sepsis < 7 วัน, ≥ 2 kg',   condDays:[0,6],  condWt:[2,99],   unitPerKg:25000, freq:'q8h'},
+      {label:'Sepsis 7–28 วัน, < 2 kg',  condDays:[7,28], condWt:[0,1.99], unitPerKg:25000, freq:'q8h'},
+      {label:'Sepsis 7–28 วัน, ≥ 2 kg',  condDays:[7,28], condWt:[2,99],   unitPerKg:25000, freq:'q6h'},
+      {label:'Meningitis / GBS',          condDays:[0,28], condWt:[0,99],   unitPerKg:75000, freq:'q6–q8h'},
+      {label:'Congenital Syphilis',       condDays:[0,28], condWt:[0,99],   unitPerKg:50000, freq:'q12h x10d'},
+    ],
+    pedsDoses:[
+      {label:'ทั่วไป', unitPerKg:25000, min:25000, max:50000, freq:['q4h','q6h']},
+      {label:'Meningitis', unitPerKg:75000, min:50000, max:300000, freq:['q4h']},
+    ]
+  },
+  {id:'ceftriaxone',name:'Ceftriaxone',           form:'1 g/vial', category:'Antibiotic', color:'#3b82f6', scope:'peds', mixKey:'ceftriaxone',
+    pedsDoses:[
+      {label:'ทั่วไป', mgPerKg:50, min:50, max:100, freq:['OD','BD']},
+      {label:'Meningitis', mgPerKg:100, min:100, max:100, freq:['BD']},
+    ], maxDose:4000,
+    note:'ห้ามใช้ใน Neo < 28 วัน (risk kernicterus)'
+  },
+  {id:'vancomycin', name:'Vancomycin',            form:'500 mg/vial', category:'Antibiotic', color:'#3b82f6', scope:'both', mixKey:'vancomycin',
+    neoDoses:[
+      {label:'< 29 wk GA',        condDays:[0,28], condGA:[0,28],  mgPerKg:15, freq:'q18h'},
+      {label:'29–35 wk GA',       condDays:[0,28], condGA:[29,35], mgPerKg:15, freq:'q12h'},
+      {label:'≥ 36 wk, ≤ 7 วัน',  condDays:[0,7],  condGA:[36,99], mgPerKg:15, freq:'q12h'},
+      {label:'≥ 36 wk, > 7 วัน',  condDays:[8,28], condGA:[36,99], mgPerKg:15, freq:'q8h'},
+    ],
+    pedsDoses:[
+      {label:'ทั่วไป', mgPerKg:15, min:15, max:15, freq:['q6h']},
+      {label:'Meningitis', mgPerKg:15, min:15, max:20, freq:['q6h']},
+    ], maxDose:3000
+  },
+  {id:'cloxacillin', name:'Cloxacillin',          form:'500 mg/vial', category:'Antibiotic', color:'#3b82f6', scope:'both', mixKey:'cloxacillin',
+    neoDoses:[
+      {label:'< 7 วัน', condDays:[0,6],  condWt:[0,99], mgPerKg:25, freq:'q12h'},
+      {label:'≥ 7 วัน', condDays:[7,28], condWt:[0,99], mgPerKg:25, freq:'q8h'},
+    ],
+    pedsDoses:[
+      {label:'ทั่วไป', mgPerKg:25, min:25, max:50, freq:['q6h']},
+      {label:'Severe', mgPerKg:50, min:50, max:100, freq:['q4h','q6h']},
+    ], maxDose:2000
+  },
+  {id:'metronidazole',name:'Metronidazole',       form:'500 mg/100 ml (5 mg/ml)', category:'Antibiotic', color:'#3b82f6', scope:'both', mixKey:'metronidazole',
+    neoDoses:[
+      {label:'< 28 wk GA',  condDays:[0,28], condGA:[0,27],  mgPerKg:7.5, freq:'q48h'},
+      {label:'28–34 wk GA', condDays:[0,28], condGA:[28,34], mgPerKg:7.5, freq:'q24h'},
+      {label:'≥ 35 wk GA',  condDays:[0,28], condGA:[35,99], mgPerKg:7.5, freq:'q12h'},
+    ],
+    pedsDoses:[
+      {label:'ทั่วไป', mgPerKg:7.5, min:7.5, max:10, freq:['q8h']},
+    ], maxDose:500
+  },
+  {id:'dopa_neo',   name:'Dopamine',             form:'250 mg/5 ml (50 mg/ml)', category:'Emergency', color:'#ef4444', scope:'both', mixKey:'dopa_neo', isCont:true,
+    neoDoses:[
+      {label:'Low dose (renal)', mcgPerKgMin:2,  min:2,  max:5,  freq:'continuous'},
+      {label:'Inotrope',        mcgPerKgMin:5,  min:5,  max:10, freq:'continuous'},
+      {label:'Vasopressor',     mcgPerKgMin:10, min:10, max:20, freq:'continuous'},
+    ],
+    pedsDoses:[
+      {label:'Low dose',    mcgPerKgMin:2,  min:2,  max:5,  freq:['continuous']},
+      {label:'Inotrope',    mcgPerKgMin:5,  min:5,  max:10, freq:['continuous']},
+      {label:'Vasopressor', mcgPerKgMin:10, min:10, max:20, freq:['continuous']},
+    ]
+  },
+  {id:'adre_neo',   name:'Adrenaline (Epinephrine)',form:'1 mg/ml (1:1000)', category:'Emergency', color:'#ef4444', scope:'both', mixKey:'adre_neo',
+    neoDoses:[
+      {label:'Cardiac arrest (IV/IO)',   condDays:[0,28], condGA:[0,99], mgPerKg:0.01, freq:'q3–5 min'},
+      {label:'Post-resuscitation drip', condDays:[0,28], condGA:[0,99], mcgPerKgMin:0.05, min:0.05, max:1, freq:'continuous'},
+    ],
+    pedsDoses:[
+      {label:'Cardiac arrest', mgPerKg:0.01, min:0.01, max:0.01, freq:['q3-5min']},
+      {label:'Anaphylaxis (IM)', mgPerKg:0.01, min:0.01, max:0.01, freq:['PRN']},
+    ], maxDose:1
+  },
+  {id:'phenobarb',  name:'Phenobarbital',         form:'200 mg/ml', category:'Sedation/Seizure', color:'#a855f7', scope:'both', mixKey:'phenobarb',
+    neoDoses:[
+      {label:'Loading dose',  condDays:[0,28], condGA:[0,99], mgPerKg:20, freq:'ครั้งเดียว'},
+      {label:'Maintenance',   condDays:[0,28], condGA:[0,99], mgPerKg:5,  freq:'OD'},
+    ],
+    pedsDoses:[
+      {label:'Loading', mgPerKg:20, min:20, max:30, freq:['ครั้งเดียว']},
+      {label:'Maintenance', mgPerKg:5, min:3, max:5, freq:['OD','BD']},
+    ], maxDose:1000
+  },
+  {id:'midazolam',  name:'Midazolam',             form:'5 mg/ml', category:'Sedation/Seizure', color:'#a855f7', scope:'both', mixKey:'midazolam',
+    neoDoses:[
+      {label:'Sedation (IV)',  condDays:[0,28], condGA:[0,99], mgPerKg:0.05, freq:'q2–4h PRN'},
+      {label:'Seizure (IV)',   condDays:[0,28], condGA:[0,99], mgPerKg:0.1,  freq:'PRN'},
+    ],
+    pedsDoses:[
+      {label:'Sedation (IV)', mgPerKg:0.05, min:0.05, max:0.1, freq:['PRN']},
+      {label:'Seizure (IV)',  mgPerKg:0.1,  min:0.1,  max:0.2, freq:['q5min']},
+      {label:'Seizure (IM/IN)',mgPerKg:0.2, min:0.2,  max:0.3, freq:['PRN']},
+    ], maxDose:10
+  },
+  {id:'diazepam',   name:'Diazepam',              form:'10 mg/2 ml (5 mg/ml)', category:'Sedation/Seizure', color:'#a855f7', scope:'both', mixKey:'diazepam',
+    neoDoses:[
+      {label:'Seizure (IV)', condDays:[0,28], condGA:[0,99], mgPerKg:0.3, freq:'q10min PRN'},
+    ],
+    pedsDoses:[
+      {label:'Sedation', mgPerKg:0.05, min:0.05, max:0.1, freq:['PRN']},
+      {label:'Seizure (IV)', mgPerKg:0.2, min:0.2, max:0.3, freq:['PRN']},
+      {label:'Seizure (rectal)', mgPerKg:0.5, min:0.3, max:0.5, freq:['PRN']},
+    ], maxDose:10
+  },
+  {id:'paracetamol_iv',name:'Paracetamol IV',     form:'1000 mg/100 ml (10 mg/ml)', category:'Analgesic', color:'#10b981', scope:'both', mixKey:'paracetamol_iv',
+    neoDoses:[
+      {label:'28–32 wk GA', condDays:[0,28], condGA:[28,32], mgPerKg:10, freq:'q8h'},
+      {label:'33–36 wk GA', condDays:[0,28], condGA:[33,36], mgPerKg:10, freq:'q6h'},
+      {label:'≥ 37 wk',     condDays:[0,28], condGA:[37,99], mgPerKg:15, freq:'q6h'},
+    ],
+    pedsDoses:[
+      {label:'ทั่วไป', mgPerKg:15, min:15, max:15, freq:['q6h','q8h']},
+    ], maxDose:1000
+  },
+  {id:'morphine',   name:'Morphine',              form:'10 mg/ml', category:'Analgesic', color:'#10b981', scope:'both', mixKey:'morphine',
+    neoDoses:[
+      {label:'Analgesia/Sedation', condDays:[0,28], condGA:[0,99], mgPerKg:0.05, freq:'q4h PRN'},
+    ],
+    pedsDoses:[
+      {label:'Analgesia (IV)', mgPerKg:0.1, min:0.05, max:0.1, freq:['q4h PRN']},
+    ], maxDose:15
+  },
+  {id:'dexamethasone',name:'Dexamethasone',       form:'5 mg/ml', category:'Respiratory', color:'#06b6d4', scope:'both', mixKey:'dexamethasone',
+    neoDoses:[
+      {label:'BPD extubation', condDays:[0,28], condGA:[0,99], mgPerKg:0.15, freq:'q12h tapering'},
+      {label:'Airway edema',   condDays:[0,28], condGA:[0,99], mgPerKg:0.15, freq:'ครั้งเดียว'},
+    ],
+    pedsDoses:[
+      {label:'Croup', mgPerKg:0.6, min:0.15, max:0.6, freq:['ครั้งเดียว']},
+      {label:'Asthma severe', mgPerKg:0.6, min:0.15, max:0.6, freq:['OD x3-5d']},
+    ], maxDose:10
+  },
+  {id:'caffeine',   name:'Caffeine Citrate',      form:'20 mg/ml', category:'Respiratory', color:'#06b6d4', scope:'neo', mixKey:'caffeine',
+    neoDoses:[
+      {label:'Loading',    condDays:[0,28], condGA:[0,99], mgPerKg:20, freq:'ครั้งเดียว'},
+      {label:'Maintenance',condDays:[0,28], condGA:[0,99], mgPerKg:5,  freq:'OD'},
+    ]
+  },
+  {id:'surfactant', name:'Surfactant (Poractant alfa)',form:'80 mg/ml', category:'Respiratory', color:'#06b6d4', scope:'neo', mixKey:'surfactant',
+    neoDoses:[
+      {label:'Initial',condDays:[0,7],condGA:[0,99],mgPerKg:200,freq:'ครั้งเดียว (ETT)'},
+      {label:'Repeat', condDays:[0,7],condGA:[0,99],mgPerKg:100,freq:'q12h max 3 doses'},
+    ]
+  },
+  {id:'furosemide', name:'Furosemide',            form:'10 mg/ml', category:'Others', color:'#f97316', scope:'both', mixKey:'furosemide',
+    neoDoses:[
+      {label:'ทั่วไป', condDays:[0,28], condGA:[0,99], mgPerKg:1, freq:'q12–24h'},
+    ],
+    pedsDoses:[
+      {label:'ทั่วไป (IV)', mgPerKg:1, min:0.5, max:1, freq:['OD','BD']},
+    ], maxDose:40
+  },
+  {id:'atropine',   name:'Atropine',              form:'1 mg/ml', category:'Emergency', color:'#ef4444', scope:'both', mixKey:'atropine',
+    neoDoses:[
+      {label:'Bradycardia', condDays:[0,28], condGA:[0,99], mgPerKg:0.02, freq:'q5min x3'},
+    ],
+    pedsDoses:[
+      {label:'Bradycardia', mgPerKg:0.02, min:0.1, max:0.5, freq:['q5min x3']},
+    ], maxDose:2
+  },
+  {id:'naloxone',   name:'Naloxone',              form:'0.4 mg/ml', category:'Emergency', color:'#ef4444', scope:'both', mixKey:'naloxone',
+    neoDoses:[
+      {label:'Opioid reversal', condDays:[0,28], condGA:[0,99], mgPerKg:0.01, freq:'q2–3min PRN'},
+    ],
+    pedsDoses:[
+      {label:'Opioid reversal', mgPerKg:0.01, min:0.01, max:0.1, freq:['q2-3min']},
+    ], maxDose:2
+  },
+  {id:'ondansetron',name:'Ondansetron',           form:'2 mg/ml', category:'Others', color:'#84cc16', scope:'peds', mixKey:'ondansetron',
+    pedsDoses:[
+      {label:'> 6 เดือน', mgPerKg:0.15, min:0.1, max:0.15, freq:['q8h PRN']},
+      {label:'< 15 kg (fixed 2mg)', mgPerKg:null, fixedDose:2, freq:['q8h']},
+      {label:'15–30 kg (fixed 4mg)', mgPerKg:null, fixedDose:4, freq:['q8h']},
+    ], maxDose:8
+  },
+  {id:'kcl',        name:'KCl 7.45%',             form:'1 mEq/ml', category:'Electrolyte', color:'#f59e0b', scope:'both', mixKey:'kcl', isElectrolyte:true,
+    neoDoses:[
+      {label:'Hypokalemia', condDays:[0,28], condGA:[0,99], mEqPerKg:0.3, min:0.3, max:0.5, freq:'q4–6h'},
+    ],
+    pedsDoses:[
+      {label:'Hypokalemia', mEqPerKg:0.3, min:0.3, max:0.5, unit:'mEq/kg', freq:['q4-6h']},
+    ]
+  },
+  {id:'nabicarbonate',name:'Sodium Bicarbonate 7.5%',form:'0.9 mEq/ml', category:'Electrolyte', color:'#f59e0b', scope:'both', mixKey:'nabicarbonate', isElectrolyte:true,
+    neoDoses:[
+      {label:'Metabolic acidosis', condDays:[0,28], condGA:[0,99], mEqPerKg:1, min:1, max:2, freq:'drip ช้า'},
+    ],
+    pedsDoses:[
+      {label:'Metabolic acidosis', mEqPerKg:1, min:1, max:2, unit:'mEq/kg', freq:['ตาม ABG']},
+    ]
+  },
+  {id:'dex10',      name:'Dextrose 10%',           form:'D10W = 100 mg/ml', category:'Electrolyte', color:'#f59e0b', scope:'both', mixKey:'dex10',
+    neoDoses:[
+      {label:'Hypoglycemia bolus', condDays:[0,28], condGA:[0,99], mgPerKg:200, freq:'IV push ช้า'},
+    ],
+    pedsDoses:[
+      {label:'Hypoglycemia', mgPerKg:200, min:200, max:500, freq:['IV push']},
+    ], maxDose:50000
+  },
+];
+
+const PEDS_CATS = ['ทั้งหมด','Antibiotic','Sedation/Seizure','Analgesic','Respiratory','Emergency','Electrolyte','Others'];
+const NEO_CATS  = ['ทั้งหมด','Antibiotic','Emergency','Sedation/Seizure','Respiratory','Analgesic','Electrolyte','Others'];
+
+let mode='peds', currentCat='ทั้งหมด', expandedId=null;
+const orderVals={}; // {drugId: inputValue}
+
+function getWtKg(){
+  if(mode==='neo'){ const g=parseFloat(document.getElementById('wtGram').value)||0; return g/1000; }
+  return parseFloat(document.getElementById('wtKg').value)||0;
+}
+function getAgeDays(){ return parseFloat(document.getElementById('ageDays').value)||0; }
+function getGA(){ return parseFloat(document.getElementById('gaWeek').value)||40; }
+
+function setMode(m){
+  mode=m; expandedId=null; currentCat='ทั้งหมด';
+  document.getElementById('pedsFields').style.display=m==='peds'?'':'none';
+  document.getElementById('neoFields').style.display=m==='neo'?'':'none';
+  document.getElementById('btnPeds').className='mode-btn'+(m==='peds'?' active':'');
+  document.getElementById('btnNeo').className='mode-btn'+(m==='neo'?' neo-active':'');
+  document.getElementById('patientPanel').className='patient-panel'+(m==='neo'?' neo-mode':'');
+  renderCatTabs(); renderList(); updateNeoInfo();
+}
+
+function updateNeoInfo(){
+  const bar=document.getElementById('neoInfoBar');
+  const wtG=parseFloat(document.getElementById('wtGram').value)||0;
+  const days=getAgeDays(), ga=getGA();
+  if(mode!=='neo'||!wtG){bar.classList.remove('show');return;}
+  bar.classList.add('show');
+  document.getElementById('neoWtKg').textContent=(wtG/1000).toFixed(3)+' kg';
+  document.getElementById('neoCGA').textContent=(ga+Math.floor(days/7))+' wk';
+  let grp=''; 
+  if(wtG<1000) grp='ELBW'; else if(wtG<1500) grp='VLBW'; else if(wtG<2500) grp='LBW'; else grp='Normal BW';
+  if(ga<28) grp+=' | Ex-Preterm'; else if(ga<32) grp+=' | Very Preterm'; else if(ga<37) grp+=' | Moderate Preterm'; else grp+=' | Term';
+  document.getElementById('neoGroup').textContent=grp;
+}
+
+// --- Pick doses ---
+function pickNeoDoses(drug){
+  const wt=getWtKg(), days=getAgeDays(), ga=getGA();
+  if(!wt||!drug.neoDoses) return [];
+  return drug.neoDoses.filter(d=>{
+    const okD=!d.condDays||(days>=d.condDays[0]&&days<=d.condDays[1]);
+    const okG=!d.condGA||(ga>=d.condGA[0]&&ga<=d.condGA[1]);
+    const okW=!d.condWt||(wt>=d.condWt[0]&&wt<=d.condWt[1]);
+    return okD&&okG&&okW;
+  }).map(d=>{
+    if(d.mcgPerKgMin!==undefined) return {label:d.label,type:'cont',min:d.min,max:d.max,unit:'mcg/kg/min',freq:d.freq};
+    if(d.mEqPerKg) return {label:d.label,type:'mEq',lo:+(d.min*wt).toFixed(3),hi:+(d.max*wt).toFixed(3),unit:'mEq',freq:d.freq};
+    if(d.unitPerKg) return {label:d.label,type:'units',dose:+(d.unitPerKg*wt).toFixed(0),freq:d.freq};
+    if(d.mgPerKg){ const dose=+(d.mgPerKg*wt).toFixed(3); return {label:d.label,type:'mg',lo:dose,hi:dose,dose,freq:d.freq}; }
+    return null;
+  }).filter(Boolean);
+}
+
+function calcPedsDoses(drug){
+  const wt=getWtKg(); if(!wt||!drug.pedsDoses) return [];
+  return drug.pedsDoses.map(d=>{
+    if(d.mcgPerKgMin!==undefined) return {label:d.label,type:'cont',min:d.min,max:d.max,unit:'mcg/kg/min',freq:d.freq||[]};
+    if(d.mEqPerKg) return {label:d.label,type:'mEq',lo:+(d.min*wt).toFixed(2),hi:+(d.max*wt).toFixed(2),unit:'mEq',freq:d.freq||[]};
+    if(d.unitPerKg){ const dose=+(d.unitPerKg*wt).toFixed(0); return {label:d.label,type:'units',dose,freq:d.freq||[]}; }
+    if(d.fixedDose!==undefined) return {label:d.label,type:'fixed',dose:d.fixedDose,unit:d.unit||'mg',freq:d.freq||[]};
+    if(d.mgPerKg){
+      let lo=+(d.min*wt).toFixed(2),hi=+(d.max*wt).toFixed(2);
+      if(drug.maxDose){lo=Math.min(lo,drug.maxDose);hi=Math.min(hi,drug.maxDose);}
+      return {label:d.label,type:'mg',lo,hi,freq:d.freq||[]};
+    }
+    return null;
+  }).filter(Boolean);
+}
+
+// --- MIXING CALC ---
+function doMix(drug, orderVal){
+  const mx=MIXING[drug.mixKey||drug.id];
+  if(!mx) return null;
+  const wt=getWtKg();
+  try{ return mx.fn(orderVal, wt); }catch(e){ return null; }
+}
+
+// --- RENDER ---
+function renderCard(drug){
+  const wt=getWtKg();
+  const isNeo=mode==='neo';
+  const isExp=expandedId===drug.id;
+  const doses=isNeo?pickNeoDoses(drug):calcPedsDoses(drug);
+  const isNeoCard=isNeo&&(drug.scope==='neo'||drug.scope==='both');
+
+  // hint
+  let hint='';
+  if(!wt) hint=`<span style="color:var(--text3);font-size:11px;">ใส่น้ำหนักก่อน</span>`;
+  else if(doses.length){
+    const r=doses[0];
+    if(r.type==='mg') hint=`${r.lo===r.hi?r.lo:r.lo+'–'+r.hi} mg`;
+    else if(r.type==='units') hint=`${r.dose.toLocaleString()} u`;
+    else if(r.type==='mEq') hint=`${r.lo}–${r.hi} mEq`;
+    else if(r.type==='cont') hint=`${r.min}–${r.max} mcg/kg/min`;
+    else if(r.type==='fixed') hint=`${r.dose} mg`;
+  } else hint=`<span style="color:var(--text3);font-size:11px;">–</span>`;
+
+  const neoBadge=drug.scope==='neo'?'<span class="drug-tag tag-neo">Neo only</span>':
+                 (isNeoCard?'<span class="drug-tag tag-neo">Neo</span>':'');
+
+  let resultHtml='';
+  if(isExp){
+    const mx=MIXING[drug.mixKey||drug.id];
+    const orderUnit=mx?mx.unit:'mg';
+    const curVal=orderVals[drug.id]||'';
+    const mix=curVal?doMix(drug,parseFloat(curVal)):null;
+
+    resultHtml='<div class="drug-result">';
+
+    // — DOSE REFERENCE —
+    resultHtml+='<div class="dose-ref-section"><div class="dose-ref-title">📋 ขนาดยาอ้างอิง (ตามน้ำหนัก)</div>';
+    if(!wt){
+      resultHtml+='<div style="color:var(--text3);font-size:12px;padding:4px 0">ใส่น้ำหนักผู้ป่วยก่อน</div>';
+    } else if(!doses.length){
+      resultHtml+='<div style="color:var(--yellow);font-size:12px;padding:4px 0">⚠ ไม่พบ dose สำหรับ GA/วันนี้ กรุณาตรวจสอบ</div>';
+    } else {
+      for(const r of doses){
+        let v='';
+        const vc=isNeoCard?'dose-ref-val neo-val':'dose-ref-val big';
+        if(r.type==='mg') v=`<div class="${vc}">${r.lo===r.hi?r.lo:r.lo+'–'+r.hi} mg</div><div class="dose-ref-freq">${Array.isArray(r.freq)?r.freq.join(', '):r.freq}</div>`;
+        else if(r.type==='units') v=`<div class="${vc}">${r.dose.toLocaleString()} units</div><div class="dose-ref-freq">${Array.isArray(r.freq)?r.freq.join(', '):r.freq}</div>`;
+        else if(r.type==='mEq') v=`<div class="${vc}">${r.lo}–${r.hi} mEq</div><div class="dose-ref-freq">${Array.isArray(r.freq)?r.freq.join(', '):r.freq}</div>`;
+        else if(r.type==='cont') v=`<div class="dose-ref-val">${r.min}–${r.max} mcg/kg/min</div><div class="dose-ref-freq">${Array.isArray(r.freq)?r.freq.join(', '):r.freq}</div>`;
+        else if(r.type==='fixed') v=`<div class="${vc}">${r.dose} ${r.unit}</div><div class="dose-ref-freq">${Array.isArray(r.freq)?r.freq.join(', '):r.freq}</div>`;
+        resultHtml+=`<div class="dose-ref-row"><span class="dose-ref-label">${r.label}</span><div style="text-align:right">${v}</div></div>`;
+      }
+    }
+    resultHtml+='</div>'; // end dose-ref-section
+
+    // — ORDER INPUT —
+    resultHtml+=`<div class="order-section">
+      <div class="order-label">🩺 ใส่ขนาดยาที่แพทย์สั่ง</div>
+      <div class="order-input-row">
+        <div class="order-input-wrap">
+          <input type="number" inputmode="decimal" placeholder="0"
+            value="${curVal}"
+            oninput="saveOrder('${drug.id}',this.value)"
+            onclick="event.stopPropagation()"
+            step="any" min="0">
+          <span class="o-unit">${orderUnit}</span>
+        </div>
+        <button class="calc-btn" onclick="event.stopPropagation();calcOrder('${drug.id}')">คำนวณ ▶</button>
+      </div>`;
+
+    if(mx){
+      resultHtml+=`<div style="font-size:11px;color:var(--text3);margin-bottom:6px;">🔬 ${mx.reconstitute}</div>`;
+    }
+
+    // — RESULT BOX —
+    if(mix){
+      const doseFmt=drug.isUnits?parseInt(curVal).toLocaleString()+' units':curVal+' '+orderUnit;
+      resultHtml+=`<div class="result-box">
+        <div class="result-header">
+          <span class="result-header-label">✅ ผลการคำนวณ</span>
+          <span class="result-dose-display">${doseFmt}</span>
+        </div>
+        <div class="result-body">`;
+
+      for(const step of mix.steps){
+        resultHtml+=`<div class="result-row"><span class="result-row-label">${step}</span></div>`;
+      }
+
+      if(mix.drugVol) resultHtml+=`<div class="result-row"><span class="result-row-label">💉 ปริมาตรยา</span><div><div class="result-row-value hl">${mix.drugVol} ml</div></div></div>`;
+      if(mix.dilVol>0) resultHtml+=`<div class="result-row"><span class="result-row-label">💧 สารน้ำเจือจาง</span><div><div class="result-row-value hl">${mix.dilVol} ml</div></div></div>`;
+      if(mix.total) resultHtml+=`<div class="result-row"><span class="result-row-label">📊 ปริมาตรรวม</span><div><div class="result-row-value hl">${mix.total} ml</div></div></div>`;
+
+      resultHtml+=`<div class="result-row" style="background:rgba(245,158,11,.07);border-radius:8px;margin-top:4px;">
+        <span class="result-row-label" style="font-weight:700;">⏱ วิธีให้ยา</span>
+        <div class="result-row-value hl2">${mix.drip}</div></div>`;
+
+      if(mix.rate) resultHtml+=`<div class="result-row"><span class="result-row-label">🚿 อัตราหยด</span><div><div class="result-row-value hl">${mix.rate} ml/hr</div></div></div>`;
+
+      if(mix.notes) resultHtml+=`<div class="warn-row">⚠️ ${mix.notes}</div>`;
+
+      resultHtml+='</div></div>'; // end result-body, result-box
+    }
+
+    resultHtml+='</div></div>'; // end order-section, drug-result
+  }
+
+  return `<div class="drug-card${isExp?' expanded':''}${isNeoCard?' neo-card':''}" onclick="toggleCard('${drug.id}')">
+    <div class="drug-header">
+      <div class="drug-cat-dot" style="background:${drug.color}"></div>
+      <div class="drug-name-block">
+        <div class="drug-name">${drug.name}</div>
+        <div style="display:flex;align-items:center;gap:4px;margin-top:2px;">
+          <span class="drug-form">${drug.form}</span>${neoBadge}
+        </div>
+      </div>
+      <div class="drug-dose-hint">${hint}</div>
+      <div class="chevron">▼</div>
+    </div>
+    ${resultHtml}
+  </div>`;
+}
+
+function saveOrder(id,val){
+  orderVals[id]=val;
+  // live update result if already showing
+  if(expandedId===id){
+    const btn=document.querySelector(`[onclick*="calcOrder('${id}')"]`);
+    // auto-calc if value present
+    if(val) calcOrder(id,true);
+  }
+}
+
+function calcOrder(id, silent){
+  const val=parseFloat(orderVals[id]||0);
+  if(!val){ if(!silent) alert('กรุณาใส่ขนาดยาก่อน'); return; }
+  renderList();
+}
+
+function toggleCard(id){
+  expandedId=expandedId===id?null:id;
+  renderList();
+}
+
+function renderList(){
+  const search=document.getElementById('searchInput').value.toLowerCase();
+  let filtered=DRUGS.filter(d=>{
+    if(mode==='neo'&&d.scope==='peds') return false;
+    if(mode==='peds'&&d.scope==='neo') return false;
+    const matchCat=currentCat==='ทั้งหมด'||d.category===currentCat;
+    const matchSearch=!search||d.name.toLowerCase().includes(search)||d.id.toLowerCase().includes(search);
+    return matchCat&&matchSearch;
+  });
+  const list=document.getElementById('drugList');
+  if(!filtered.length){list.innerHTML='<div class="no-data"><span>💊</span>ไม่พบยาที่ค้นหา</div>';return;}
+  list.innerHTML=filtered.map(renderCard).join('');
+}
+
+function renderCatTabs(){
+  const cats=mode==='neo'?NEO_CATS:PEDS_CATS;
+  document.getElementById('catTabs').innerHTML=cats.map(c=>
+    `<button class="cat-tab${c===currentCat?' active':''}${mode==='neo'?' neo-tab':''}" onclick="setCat('${c}')">${c}</button>`
+  ).join('');
+}
+
+function setCat(c){currentCat=c;expandedId=null;renderCatTabs();renderList();}
+function filterDrugs(){expandedId=null;renderList();}
+function recalcAll(){updateNeoInfo();renderList();}
+
+renderCatTabs();
+renderList();
+</script>
+</body>
+</html>
